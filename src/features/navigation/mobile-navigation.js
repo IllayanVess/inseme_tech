@@ -4,41 +4,26 @@ export function initializeMobileNavigation() {
   if (!menuButton || !siteNav) return
 
   const labels = document.documentElement.lang === 'en'
-    ? { open: 'Open menu', close: 'Close menu' }
-    : { open: 'Ouvrir le menu', close: 'Fermer le menu' }
+    ? { expand: 'Expand navigation', collapse: 'Collapse navigation' }
+    : { expand: 'Développer la navigation', collapse: 'Réduire la navigation' }
 
-  const closeMenu = ({ restoreFocus = false } = {}) => {
-    menuButton.setAttribute('aria-expanded', 'false')
-    menuButton.setAttribute('aria-label', labels.open)
-    siteNav.classList.remove('is-open')
+  const setExpanded = (expanded, { restoreFocus = false } = {}) => {
+    menuButton.setAttribute('aria-expanded', String(expanded))
+    menuButton.setAttribute('aria-label', expanded ? labels.collapse : labels.expand)
+    siteNav.classList.toggle('is-collapsed', !expanded)
     if (restoreFocus) menuButton.focus()
   }
 
+  setExpanded(menuButton.getAttribute('aria-expanded') === 'true')
+
   menuButton.addEventListener('click', () => {
     const isExpanded = menuButton.getAttribute('aria-expanded') === 'true'
-    if (isExpanded) {
-      closeMenu()
-      return
-    }
-
-    menuButton.setAttribute('aria-expanded', 'true')
-    menuButton.setAttribute('aria-label', labels.close)
-    siteNav.classList.add('is-open')
-  })
-
-  siteNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => closeMenu())
+    setExpanded(!isExpanded)
   })
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
-      closeMenu({ restoreFocus: true })
+      setExpanded(false, { restoreFocus: true })
     }
-  })
-
-  document.addEventListener('click', (event) => {
-    if (menuButton.getAttribute('aria-expanded') !== 'true') return
-    if (siteNav.contains(event.target) || menuButton.contains(event.target)) return
-    closeMenu()
   })
 }
